@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Password Generator</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      width: 600px;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.15);
+    }
+
+    .password-box {
+      display: flex;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    #password {
+      font-size: 24px;
+      font-weight: bold;
+      word-break: break-all;
+    }
+
+    button {
+      background: rgb(57, 2, 13);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .strength {
+      margin: 15px 0;
+      height: 8px;
+      border-radius: 10px;
+      background: gray;
+      width: 0%;
+      transition: 0.3s;
+    }
+
+    #strengthText {
+      font-weight: bold;
+      color: gray;
+    }
+
+    .settings {
+      background: #e1f3df;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    .row {
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    label {
+      margin-right: 15px;
+      font-size: 16px;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="password-box">
+      <div id="password">Your password will appear here</div>
+      <button onclick="copyPassword()">Copy Password</button>
+    </div>
+
+    <div class="strength" id="strengthBar"></div>
+    <p id="strengthText">No password</p>
+
+    <div class="settings">
+      <div class="row">
+        <b>Password Length: <span id="lengthValue">18</span></b>
+        <input type="range" id="length" min="4" max="30" value="18" oninput="updatePassword()">
+      </div>
+
+      <div class="row">
+        <b>Characters Used</b>
+
+        <label><input type="checkbox" id="uppercase" checked> Uppercase</label>
+        <label><input type="checkbox" id="lowercase" checked> Lowercase</label>
+        <label><input type="checkbox" id="numbers" checked> Numbers</label>
+        <label><input type="checkbox" id="symbols" checked> Symbols</label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function generatePassword() {
+      let length = document.getElementById("length").value;
+      let characters = "";
+
+      if (document.getElementById("uppercase").checked) {
+        characters += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      }
+
+      if (document.getElementById("lowercase").checked) {
+        characters += "abcdefghijklmnopqrstuvwxyz";
+      }
+
+      if (document.getElementById("numbers").checked) {
+        characters += "0123456789";
+      }
+
+      if (document.getElementById("symbols").checked) {
+        characters += "!@#$%^&*()_+-=[]{}|;:,.<>?";
+      }
+
+      if (characters === "") {
+        return "";
+      }
+
+      let password = "";
+
+      for (let i = 0; i < length; i++) {
+        let randomIndex = Math.floor(Math.random() * characters.length);
+        password += characters[randomIndex];
+      }
+
+      return password;
+    }
+
+    function checkStrength(password) {
+      let score = 0;
+
+      if (password.length >= 8) score++;
+      if (password.length >= 12) score++;
+      if (/[A-Z]/.test(password)) score++;
+      if (/[a-z]/.test(password)) score++;
+      if (/[0-9]/.test(password)) score++;
+      if (/[^A-Za-z0-9]/.test(password)) score++;
+
+      let bar = document.getElementById("strengthBar");
+      let text = document.getElementById("strengthText");
+
+      if (password.length === 0) {
+        bar.style.width = "0%";
+        bar.style.background = "gray";
+        text.innerText = "No password";
+        text.style.color = "gray";
+      } 
+      else if (score <= 2) {
+        bar.style.width = "30%";
+        bar.style.background = "red";
+        text.innerText = "Weak";
+        text.style.color = "red";
+      } 
+      else if (score <= 4) {
+        bar.style.width = "65%";
+        bar.style.background = "orange";
+        text.innerText = "Medium";
+        text.style.color = "orange";
+      } 
+      else {
+        bar.style.width = "100%";
+        bar.style.background = "green";
+        text.innerText = "Strong";
+        text.style.color = "green";
+      }
+    }
+
+    function updatePassword() {
+      document.getElementById("lengthValue").innerText =
+        document.getElementById("length").value;
+
+      let password = generatePassword();
+
+      if (password === "") {
+        document.getElementById("password").innerText =
+          "Please select at least one character type.";
+      } else {
+        document.getElementById("password").innerText = password;
+      }
+
+      checkStrength(password);
+    }
+
+    function copyPassword() {
+      let password = document.getElementById("password").innerText;
+
+      if (password === "Please select at least one character type.") {
+        alert("Please generate a password first.");
+        return;
+      }
+
+      navigator.clipboard.writeText(password);
+      alert("Password copied successfully!");
+    }
+
+    document.querySelectorAll("input").forEach(input => {
+      input.addEventListener("change", updatePassword);
+    });
+
+    updatePassword();
+  </script>
+
+</body>
+</html>
